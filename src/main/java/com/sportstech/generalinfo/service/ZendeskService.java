@@ -1,0 +1,142 @@
+package com.sportstech.generalinfo.service;
+
+import java.nio.charset.Charset;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+
+import org.apache.tomcat.util.codec.binary.Base64;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestTemplate;
+
+import com.sportstech.generalinfo.dto.FeedbackDTO;
+import com.sportstech.generalinfo.dto.zendesk.Comment;
+import com.sportstech.generalinfo.dto.zendesk.Followers;
+import com.sportstech.generalinfo.dto.zendesk.Ticket;
+import com.sportstech.generalinfo.dto.zendesk.ZendeskDTO;
+import com.sportstech.generalinfo.repository.FeedbackRepository;
+import com.sportstech.model.generalinfo.Feedback;
+
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
+@Service
+public class ZendeskService {
+
+	@Autowired
+	private FeedbackRepository feedbackRepository;
+
+	@Value("${zendesk.base.url}${zendesk.create.ticket.api}")
+	private String ZENDESK_CREATE_FEEDBACK_API;
+
+	@Value("${zendesk.auth.bearer.userName}")
+	private String ZENDESK_USERNAME;
+
+	@Value("${zendesk.auth.bearer.password}")
+	private String ZENDESK_PASSWORD;
+
+	@Value("${zendesk.follower.email}")
+	private String ZENDESK_FOLLOWER_EMAIL;
+
+	@Value("${zendesk.follower.action}")
+	private String ZENDESK_FOLLOWER_ACTION;
+
+	@Value("${zendesk.assignee.email}")
+	private String ZENDESK_ASSIGNEE_EMAIL;
+
+	@Value("${zendesk.ticket.url}")
+	private String ZENDESK_TICKET_URL;
+
+	@Autowired
+	private RestTemplate restTemplate;
+
+	public String send(FeedbackDTO request) {
+		try {
+			List<String> tags;
+			switch (request.getIssueType()) {
+				case "Bug":
+					tags = Arrays.asList("STL_bug");
+					break;
+				case "Feedback":
+					tags = Arrays.asList("STL_feedback");
+					break;
+				case "Subscription":
+					tags = Arrays.asList("STL_subscription");
+					break;
+				default:
+					tags = Arrays.asList("STL_bug");
+			}
+			Feedback feedback = Feedback.builder().email(request.getEmail()).comment(request.getComment())
+					.versionCode(request.getVersionCode()).deviceCategory(request.getDeviceCategory())
+					.appVersion(request.getAppVersion()).deviceType(request.getDeviceType()).application(request.getApplication())
+					.issueType(request.getIssueType()).tags(tags).type(request.getType()).build();
+
+			Feedback feedbackDetails = feedbackRepository.save(feedback);
+
+			String subject = (new StringBuilder()).append(request.getType()).append(" - ").append(request.getEmail())
+					.toString();
+			String body = (new StringBuilder()).append("Device Category: ").append(request.getDeviceCategory()).append("\n")
+					.append("Device Type: ").append(request.getDeviceType()).append("\n").append("Application: ")
+					.append(request.getApplication()).append("\n").append("Comment: ").append(request.getComment()).toString();
+
+			Comment comment = Comment.builder().body(body).build();
+
+			Followers followersDto = Followers.builder().userEmail(ZENDESK_FOLLOWER_EMAIL).action(ZENDESK_FOLLOWER_ACTION)
+					.build();
+
+			List<Followers> followers = new ArrayList<>();
+			followers.add(followersDto);
+
+			Ticket ticket = Ticket.builder().assignee_email(ZENDESK_ASSIGNEE_EMAIL).subject(subject).priority("high")
+					.status("new").type(request.getType()).followers(followers).comment(comment).tags(tags).build();
+
+			ZendeskDTO zendeskDto = ZendeskDTO.builder().ticket(ticket).build();
+			Map<Object, Object> result = invokeZendeskAPI(zendeskDto);
+			Map<Object, Object> ticketMap = new HashMap<>();
+			ticketMap = (Map<Object, Object>) result.get("ticket");
+			String ticketId = ticketMap.get("id").toString();
+			if (ticketId != null) {
+				String url = (new StringBuilder()).append(ZENDESK_TICKET_URL).append(ticketId).toString();
+
+				Optional<Feedback> details = feedbackRepository.findById(feedbackDetails.getId());
+				details.get().setTicketUrl(url);
+				feedbackRepository.save(details.get());
+			}
+
+		} catch (Exception e) {
+			log.info("Error during create ticket process: {}", e);
+			throw e;
+		}
+		return "create ticket";
+	}
+
+	@SuppressWarnings("rawtypes")
+	private Map<Object, Object> invokeZendeskAPI(ZendeskDTO zendeskDTO) {
+		try {
+			HttpHeaders headers = new HttpHeaders();
+			headers.add("Content-Type", "application/json");
+			String auth = ZENDESK_USERNAME + ":" + ZENDESK_PASSWORD;
+			byte[] encodedAuth = Base64.encodeBase64(auth.getBytes(Charset.forName("US-ASCII")), false);
+			String authHeader = "Basic " + new String(encodedAuth);
+			headers.add("Authorization", authHeader);
+			headers.add("Accept", MediaType.APPLICATION_JSON_VALUE);
+			HttpEntity<ZendeskDTO> request = new HttpEntity<>(zendeskDTO, headers);
+			ResponseEntity<Map> response = restTemplate.exchange(ZENDESK_CREATE_FEEDBACK_API, HttpMethod.POST, request,
+					Map.class);
+			return response.getBody();
+		} catch (Exception e) {
+			throw e;
+		}
+	}
+
+}
