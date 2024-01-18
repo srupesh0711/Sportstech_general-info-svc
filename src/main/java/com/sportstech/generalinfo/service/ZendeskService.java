@@ -22,6 +22,7 @@ import org.springframework.web.client.RestTemplate;
 import com.sportstech.generalinfo.dto.FeedbackDTO;
 import com.sportstech.generalinfo.dto.zendesk.Comment;
 import com.sportstech.generalinfo.dto.zendesk.Followers;
+import com.sportstech.generalinfo.dto.zendesk.Requester;
 import com.sportstech.generalinfo.dto.zendesk.Ticket;
 import com.sportstech.generalinfo.dto.zendesk.ZendeskDTO;
 import com.sportstech.generalinfo.repository.FeedbackRepository;
@@ -79,7 +80,9 @@ public class ZendeskService {
 			Feedback feedback = Feedback.builder().email(request.getEmail()).comment(request.getComment())
 					.versionCode(request.getVersionCode()).deviceCategory(request.getDeviceCategory())
 					.appVersion(request.getAppVersion()).deviceType(request.getDeviceType()).application(request.getApplication())
-					.issueType(request.getIssueType()).tags(tags).type(request.getType()).build();
+					.issueType(request.getIssueType()).tags(tags).type(request.getType()).issueReason(request.getIssueReason())
+					.name(request.getName()).country(request.getCountry()).imageLists(request.getImageLists())
+					.videoLists(request.getVideoLists()).build();
 
 			Feedback feedbackDetails = feedbackRepository.save(feedback);
 
@@ -91,14 +94,22 @@ public class ZendeskService {
 
 			Comment comment = Comment.builder().body(body).build();
 
+			if (request.getTitle() != null) {
+				subject = request.getTitle();
+				comment = Comment.builder().html_body(request.getHtmlBody()).build();
+			}
+
 			Followers followersDto = Followers.builder().userEmail(ZENDESK_FOLLOWER_EMAIL).action(ZENDESK_FOLLOWER_ACTION)
 					.build();
 
 			List<Followers> followers = new ArrayList<>();
 			followers.add(followersDto);
 
+			Requester requester = Requester.builder().name(request.getName()).email(request.getEmail()).build();
+
 			Ticket ticket = Ticket.builder().assignee_email(ZENDESK_ASSIGNEE_EMAIL).subject(subject).priority("high")
-					.status("new").type(request.getType()).followers(followers).comment(comment).tags(tags).build();
+					.status("new").type(request.getType()).followers(followers).comment(comment).tags(tags).requester(requester)
+					.build();
 
 			ZendeskDTO zendeskDto = ZendeskDTO.builder().ticket(ticket).build();
 			Map<Object, Object> result = invokeZendeskAPI(zendeskDto);
