@@ -1,10 +1,12 @@
 package com.sportstech.generalinfo.config;
 
+import org.springframework.boot.autoconfigure.domain.EntityScan;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 
 @Configuration
+@EntityScan(basePackages = { "com.sportstech.model" })
+@EnableJpaRepositories("com.sportstech.generalinfo.repository")
 @ComponentScan(basePackages = { "com.sportstech.config" })
-@EnableJpaRepositories(basePackages = { "com.sportstech.generalinfo.repository" })
 public class ApplicationConfig {}

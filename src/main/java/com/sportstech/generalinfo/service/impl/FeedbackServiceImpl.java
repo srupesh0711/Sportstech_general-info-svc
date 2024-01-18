@@ -2,7 +2,6 @@ package com.sportstech.generalinfo.service.impl;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
@@ -10,6 +9,7 @@ import com.sportstech.config.exception.SportstechException;
 import com.sportstech.config.language.SystemMessageHandler;
 import com.sportstech.config.language.util.SystemMessageCodeConstants;
 import com.sportstech.config.language.util.SystemMessageScopeConstants;
+import com.sportstech.config.request.filter.SptRsqlArgs;
 import com.sportstech.generalinfo.dto.FeedbackDTO;
 import com.sportstech.generalinfo.repository.FeedbackRepository;
 import com.sportstech.generalinfo.service.FeedbackService;
@@ -44,8 +44,8 @@ public class FeedbackServiceImpl implements FeedbackService {
 	}
 
 	@Override
-	public Page<Feedback> find(Pageable pageInfo) {
-		return feedbackRepository.findAll(pageInfo);
+	public Page<Feedback> find(SptRsqlArgs args) {
+		return feedbackRepository.findAll(args);
 	}
 
 	@Override
