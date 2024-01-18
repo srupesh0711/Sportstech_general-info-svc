@@ -2,7 +2,6 @@ package com.sportstech.generalinfo.controller;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -17,6 +16,8 @@ import com.sportstech.config.jsonview.Views;
 import com.sportstech.config.language.SystemMessageHandler;
 import com.sportstech.config.language.util.SystemMessageCodeConstants;
 import com.sportstech.config.language.util.SystemMessageScopeConstants;
+import com.sportstech.config.request.filter.SptRsql;
+import com.sportstech.config.request.filter.SptRsqlArgs;
 import com.sportstech.config.response.Response;
 import com.sportstech.config.response.StandardResponseData;
 import com.sportstech.generalinfo.dto.FeedbackDTO;
@@ -47,13 +48,12 @@ public class FeedbackController {
 
 	@GetMapping(value = { "/", "" })
 	@JsonView(Views.Cms.class)
-	public ResponseEntity<StandardResponseData<Page<Feedback>>> allFeedbacks(Pageable pageable) {
-		log.info("Data: {}", pageable);
+	public ResponseEntity<StandardResponseData<Page<Feedback>>> allFeedbacks(@SptRsql(Feedback.class) SptRsqlArgs args) {
 		return Response
 				.standard(
 						systemMessageHandler
 								.getSystemMessage(SystemMessageCodeConstants.SUCCESS, SystemMessageScopeConstants.GLOBAL).getBody(),
-						HttpStatus.OK, feedbackService.find(pageable));
+						HttpStatus.OK, feedbackService.find(args));
 	}
 
 	@GetMapping(value = { "/{feedbackId}/", "/{feedbackId}" })

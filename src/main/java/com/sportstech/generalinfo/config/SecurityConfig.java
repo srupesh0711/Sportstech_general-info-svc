@@ -25,8 +25,7 @@ public class SecurityConfig {
 	SecurityFilterChain securityFilterChain(HttpSecurity httpSecurity) throws Exception {
 		httpSecurity.csrf((csrf) -> csrf.disable())
 				.authorizeHttpRequests((requests) -> requests.requestMatchers(HttpMethod.OPTIONS).permitAll()
-						.requestMatchers(HttpMethod.POST, "/feedback").permitAll().requestMatchers(AUTH_WHITELIST).permitAll()
-						.anyRequest().authenticated())
+						.requestMatchers(AUTH_WHITELIST).permitAll().anyRequest().authenticated())
 				.sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
 				.addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
 		return httpSecurity.build();
