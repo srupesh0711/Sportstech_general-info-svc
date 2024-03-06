@@ -50,23 +50,4 @@ spec:
         env:
         - name: PROFILE
           value: "prod"
----
-apiVersion: networking.istio.io/v1alpha3
-kind: VirtualService
-metadata:
-  name: general-info
-  namespace: platform
-spec:
-  hosts:
-  - "api.sportstech.app"
-  gateways:
-  - httpsgateway
-  http:
-  - match:
-    - uri:
-        prefix: /general-info-svc
-    rewrite:
-      uri: " "
-    route:
-    - destination:
-        host: general-info
+

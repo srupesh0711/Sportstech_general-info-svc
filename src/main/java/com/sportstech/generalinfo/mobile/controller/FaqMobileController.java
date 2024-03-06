@@ -15,8 +15,8 @@ import com.sportstech.config.language.util.SystemMessageCodeConstants;
 import com.sportstech.config.language.util.SystemMessageScopeConstants;
 import com.sportstech.config.request.filter.SptRsql;
 import com.sportstech.config.request.filter.SptRsqlArgs;
+import com.sportstech.config.response.MobileResponseData;
 import com.sportstech.config.response.Response;
-import com.sportstech.config.response.StandardResponseData;
 import com.sportstech.generalinfo.mobile.service.FaqMobileService;
 import com.sportstech.model.generalinfo.Faq;
 
@@ -34,22 +34,22 @@ public class FaqMobileController {
 
 	@GetMapping(value = { "/mobile/faq/", "/mobile/faq" })
 	@JsonView(Views.AppDetailed.class)
-	public ResponseEntity<StandardResponseData<Page<Faq>>> allFaq(@SptRsql(Faq.class) SptRsqlArgs args) {
+	public ResponseEntity<MobileResponseData<Page<Faq>>> allFaq(@SptRsql(Faq.class) SptRsqlArgs args) {
 		return Response
-				.standard(
+				.standardMobile(
 						systemMessageHandler
 								.getSystemMessage(SystemMessageCodeConstants.SUCCESS, SystemMessageScopeConstants.GLOBAL).getBody(),
-						HttpStatus.OK, faqMobileService.find(args));
+						HttpStatus.OK, faqMobileService.find(args), null);
 	}
 
 	@GetMapping(value = { "/mobile/faq/{faqId}/", "/mobile/faq/{faqId}" })
 	@JsonView(Views.AppDetailed.class)
-	public ResponseEntity<StandardResponseData<Faq>> getOneFaq(@PathVariable("faqId") Long faqId) {
+	public ResponseEntity<MobileResponseData<Faq>> getOneFaq(@PathVariable("faqId") Long faqId) {
 		return Response
-				.standard(
+				.standardMobile(
 						systemMessageHandler
 								.getSystemMessage(SystemMessageCodeConstants.SUCCESS, SystemMessageScopeConstants.GLOBAL).getBody(),
-						HttpStatus.OK, faqMobileService.findById(faqId));
+						HttpStatus.OK, faqMobileService.findById(faqId), null);
 	}
 
 }

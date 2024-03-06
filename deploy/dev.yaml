@@ -31,7 +31,7 @@ metadata:
   labels:
     app: general-info
 spec:
-  replicas: 2
+  replicas: 1
   selector:
     matchLabels:
       app: general-info
@@ -50,24 +50,5 @@ spec:
         env:
         - name: PROFILE
           value: "dev"
----
-apiVersion: networking.istio.io/v1alpha3
-kind: VirtualService
-metadata:
-  name: general-info
-  namespace: platform
-spec:
-  hosts:
-  - "api-dev.sportstech.app"
-  gateways:
-  - httpsgateway
-  http:
-  - match:
-    - uri:
-        prefix: /general-info-svc
-    rewrite:
-      uri: " "
-    route:
-    - destination:
-        host: general-info
+
 
