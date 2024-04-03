@@ -14,7 +14,7 @@ import com.sportstech.model.generalinfo.Feedback;
 @RepositoryRestResource(exported = false)
 public interface FeedbackRepository extends SportstechRepository<Feedback, Long> {
 	
-	@Query(value = "SELECT * FROM feedback WHERE LOWER(email) = :LOWER(email) ORDER BY created_date DESC LIMIT 1", nativeQuery = true)
+	@Query(value = "SELECT * FROM feedback WHERE LOWER(email) = LOWER(:email) ORDER BY created_date DESC LIMIT 1", nativeQuery = true)
 	Optional<Feedback> checkExistFeedback(String email);
 
 }
