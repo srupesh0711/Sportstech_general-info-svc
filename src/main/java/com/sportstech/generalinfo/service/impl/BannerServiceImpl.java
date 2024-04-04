@@ -1,6 +1,7 @@
 package com.sportstech.generalinfo.service.impl;
 
 import java.util.Map;
+import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
@@ -21,6 +22,9 @@ public class BannerServiceImpl implements BannerService {
 
 	@Override
 	public Banner createBanner(Banner request) {
+		String contentAccessTypeAggregate = request.getContentAccessTypes().stream().distinct()
+				.map(type -> String.format("{%s}", type)).collect(Collectors.joining(", "));
+		request.setContentAccessTypeSearch(contentAccessTypeAggregate);
 		return bannerRepository.save(request);
 	}
 
@@ -28,6 +32,10 @@ public class BannerServiceImpl implements BannerService {
 	public Banner updateBanner(Long bannerId, Map<String, Object> requestBody) {
 		Banner banner = getBanner(bannerId);
 		RestUtil.applyPatch(banner, requestBody, Banner.class);
+
+		String contentAccessTypeAggregate = banner.getContentAccessTypes().stream().distinct()
+				.map(type -> String.format("{%s}", type)).collect(Collectors.joining(", "));
+		banner.setContentAccessTypeSearch(contentAccessTypeAggregate);
 		return bannerRepository.save(banner);
 	}
 
