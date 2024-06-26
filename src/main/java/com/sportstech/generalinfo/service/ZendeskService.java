@@ -6,6 +6,7 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 
 import org.apache.tomcat.util.codec.binary.Base64;
@@ -19,7 +20,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 
-import com.esotericsoftware.minlog.Log;
 import com.sportstech.config.util.AuthUtil;
 import com.sportstech.generalinfo.dto.FeedbackDTO;
 import com.sportstech.generalinfo.dto.zendesk.Comment;
@@ -27,6 +27,7 @@ import com.sportstech.generalinfo.dto.zendesk.Followers;
 import com.sportstech.generalinfo.dto.zendesk.Requester;
 import com.sportstech.generalinfo.dto.zendesk.Ticket;
 import com.sportstech.generalinfo.dto.zendesk.ZendeskDTO;
+import com.sportstech.generalinfo.feedback.dto.FeedbackUserDTO;
 import com.sportstech.generalinfo.repository.FeedbackRepository;
 import com.sportstech.model.generalinfo.Feedback;
 import com.sportstech.model.user.User;
@@ -42,7 +43,7 @@ public class ZendeskService {
 
 	@Value("${zendesk.base.url}${zendesk.create.ticket.api}")
 	private String ZENDESK_CREATE_FEEDBACK_API;
-	
+
 	@Value("${zendesk.base.url}${zendesk.update.ticket.api}")
 	private String ZENDESK_UPDATE_FEEDBACK_API;
 
@@ -103,8 +104,8 @@ public class ZendeskService {
 			feedback.setZendeskTicketCount(zendeskTicketNumber);
 			Feedback feedbackDetails = feedbackRepository.save(feedback);
 
-			String subject = (new StringBuilder()).append(zendeskTicketNumber).append("-").append(request.getType()).append(" - ").append(request.getEmail())
-					.toString();
+			String subject = (new StringBuilder()).append(zendeskTicketNumber).append("-").append(request.getType())
+					.append(" - ").append(request.getEmail()).toString();
 			String body = (new StringBuilder()).append("Device Category: ").append(request.getDeviceCategory()).append("\n")
 					.append("Device Type: ").append(request.getDeviceType()).append("\n").append("Application: ")
 					.append(request.getApplication()).append("\n").append("Comment: ").append(request.getComment()).toString();
@@ -122,20 +123,29 @@ public class ZendeskService {
 			List<Followers> followers = new ArrayList<>();
 			followers.add(followersDto);
 
-			Requester requester = Requester.builder().name(request.getName()).email(request.getEmail()).build();
+			String userName = request.getName();
+			if (Objects.isNull(request.getName())) {
+				Optional<FeedbackUserDTO> user = feedbackRepository.checkUserName(request.getEmail());
+				if (user.isPresent() && user.get().getName() != null) {
+					userName = user.get().getName();
+				} else {
+					userName = request.getEmail();
+				}
+			}
+			Requester requester = Requester.builder().name(userName).email(request.getEmail()).build();
 
 			Ticket ticket = Ticket.builder().assignee_email(ZENDESK_ASSIGNEE_EMAIL).subject(subject).priority("high")
 					.custom_status_id(123l).status(status).followers(followers).comment(comment).tags(tags).requester(requester)
 					.build();
-			
+
 			ZendeskDTO zendeskDto = ZendeskDTO.builder().ticket(ticket).build();
 			Map<Object, Object> result;
-			if (!feedbackExist.isEmpty()) {
+			if (feedbackExist.isPresent() && feedbackExist.get().getZendeskId() != null) {
 				result = invokeZendeskUpdateAPI(zendeskDto, feedbackExist.get().getZendeskId());
 			} else {
-				result = invokeZendeskAPI(zendeskDto);	
+				result = invokeZendeskAPI(zendeskDto);
 			}
-			
+
 			Map<Object, Object> ticketMap = new HashMap<>();
 			ticketMap = (Map<Object, Object>) result.get("ticket");
 			String ticketId = ticketMap.get("id").toString();
@@ -174,7 +184,7 @@ public class ZendeskService {
 			throw e;
 		}
 	}
-	
+
 	@SuppressWarnings("rawtypes")
 	private Map<Object, Object> invokeZendeskUpdateAPI(ZendeskDTO zendeskDTO, Long id) {
 		try {
@@ -186,10 +196,8 @@ public class ZendeskService {
 			headers.add("Authorization", authHeader);
 			headers.add("Accept", MediaType.APPLICATION_JSON_VALUE);
 			HttpEntity<ZendeskDTO> request = new HttpEntity<>(zendeskDTO, headers);
-			String zendesk_url = (new StringBuilder()).append(ZENDESK_UPDATE_FEEDBACK_API).append(id)
-					.toString();
-			ResponseEntity<Map> response = restTemplate.exchange(zendesk_url, HttpMethod.PUT, request,
-					Map.class);
+			String zendesk_url = (new StringBuilder()).append(ZENDESK_UPDATE_FEEDBACK_API).append(id).toString();
+			ResponseEntity<Map> response = restTemplate.exchange(zendesk_url, HttpMethod.PUT, request, Map.class);
 			return response.getBody();
 		} catch (Exception e) {
 			throw e;
