@@ -24,11 +24,9 @@ import com.sportstech.generalinfo.dto.FeedbackDTO;
 import com.sportstech.generalinfo.service.FeedbackService;
 import com.sportstech.model.generalinfo.Feedback;
 
-import lombok.extern.slf4j.Slf4j;
-
 @RestController
 @RequestMapping("/feedback")
-@Slf4j
+
 public class FeedbackController {
 
 	@Autowired

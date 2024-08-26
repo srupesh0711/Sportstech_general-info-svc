@@ -9,6 +9,7 @@ import com.sportstech.config.exception.SportstechException;
 import com.sportstech.config.language.SystemMessageHandler;
 import com.sportstech.config.language.util.SystemMessageCodeConstants;
 import com.sportstech.config.language.util.SystemMessageScopeConstants;
+import com.sportstech.config.logging.LogUtil;
 import com.sportstech.config.request.filter.SptRsqlArgs;
 import com.sportstech.generalinfo.mobile.service.NewsMobileService;
 import com.sportstech.generalinfo.repository.NewsRepository;
@@ -25,6 +26,9 @@ public class NewsMobileServiceImpl implements NewsMobileService {
 
 	@Autowired
 	private SystemMessageHandler systemMessageHandler;
+
+	@Autowired
+	private LogUtil log;
 
 	@Override
 	public Page<News> find(SptRsqlArgs args) {
