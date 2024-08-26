@@ -11,6 +11,7 @@ import com.sportstech.config.exception.SportstechException;
 import com.sportstech.config.language.SystemMessageHandler;
 import com.sportstech.config.language.util.SystemMessageCodeConstants;
 import com.sportstech.config.language.util.SystemMessageScopeConstants;
+import com.sportstech.config.logging.LogUtil;
 import com.sportstech.config.request.filter.SptRsqlArgs;
 import com.sportstech.config.util.RestUtil;
 import com.sportstech.generalinfo.dto.NewsDTO;
@@ -18,10 +19,8 @@ import com.sportstech.generalinfo.repository.NewsRepository;
 import com.sportstech.generalinfo.service.NewsService;
 import com.sportstech.model.generalinfo.News;
 
-import lombok.extern.slf4j.Slf4j;
-
 @Service
-@Slf4j
+
 public class NewsServiceImpl implements NewsService {
 
 	@Autowired
@@ -29,6 +28,9 @@ public class NewsServiceImpl implements NewsService {
 
 	@Autowired
 	private SystemMessageHandler systemMessageHandler;
+
+	@Autowired
+	private LogUtil log;
 
 	@Override
 	public News createNews(News request) {

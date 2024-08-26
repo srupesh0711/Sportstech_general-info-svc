@@ -11,6 +11,7 @@ import com.sportstech.config.exception.SportstechException;
 import com.sportstech.config.language.SystemMessageHandler;
 import com.sportstech.config.language.util.SystemMessageCodeConstants;
 import com.sportstech.config.language.util.SystemMessageScopeConstants;
+import com.sportstech.config.logging.LogUtil;
 import com.sportstech.config.request.filter.SptRsqlArgs;
 import com.sportstech.config.util.RestUtil;
 import com.sportstech.generalinfo.dto.FaqDTO;
@@ -29,6 +30,9 @@ public class FaqServiceImpl implements FaqService {
 
 	@Autowired
 	private SystemMessageHandler systemMessageHandler;
+
+	@Autowired
+	private LogUtil log;
 
 	@Override
 	public Faq createFaq(Faq request) {
