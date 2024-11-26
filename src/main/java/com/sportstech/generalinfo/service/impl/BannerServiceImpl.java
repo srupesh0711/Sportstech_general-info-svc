@@ -25,6 +25,15 @@ public class BannerServiceImpl implements BannerService {
 		String contentAccessTypeAggregate = request.getContentAccessTypes().stream().distinct()
 				.map(type -> String.format("{%s}", type)).collect(Collectors.joining(", "));
 		request.setContentAccessTypeSearch(contentAccessTypeAggregate);
+
+		String contentAccessSubTypeAggregate = request.getContentAccessSubTypes().stream().distinct()
+				.map(type -> String.format("{%s}", type)).collect(Collectors.joining(", "));
+		request.setContentAccessSubTypeSearch(contentAccessSubTypeAggregate);
+
+		String supportedClientsAggregate = request.getSupportedClients().stream().distinct()
+				.map(type -> String.format("{%s}", type)).collect(Collectors.joining(", "));
+		request.setSupportedClientSearch(supportedClientsAggregate);
+
 		return bannerRepository.save(request);
 	}
 
@@ -36,6 +45,15 @@ public class BannerServiceImpl implements BannerService {
 		String contentAccessTypeAggregate = banner.getContentAccessTypes().stream().distinct()
 				.map(type -> String.format("{%s}", type)).collect(Collectors.joining(", "));
 		banner.setContentAccessTypeSearch(contentAccessTypeAggregate);
+
+		String contentAccessSubTypeAggregate = banner.getContentAccessSubTypes().stream().distinct()
+				.map(type -> String.format("{%s}", type)).collect(Collectors.joining(", "));
+		banner.setContentAccessSubTypeSearch(contentAccessSubTypeAggregate);
+
+		String supportedClientsAggregate = banner.getSupportedClients().stream().distinct()
+				.map(type -> String.format("{%s}", type)).collect(Collectors.joining(", "));
+		banner.setSupportedClientSearch(supportedClientsAggregate);
+
 		return bannerRepository.save(banner);
 	}
 
