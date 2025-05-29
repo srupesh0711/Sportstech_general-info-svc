@@ -26,7 +26,6 @@ import com.sportstech.model.generalinfo.Feedback;
 
 @RestController
 @RequestMapping("/feedback")
-
 public class FeedbackController {
 
 	@Autowired

@@ -6,7 +6,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.rest.core.annotation.RepositoryRestResource;
 
 import com.sportstech.config.jpa.repository.SportstechRepository;
-import com.sportstech.generalinfo.feedback.dto.FeedbackUserDTO;
+import com.sportstech.generalinfo.dto.FeedbackUserDTO;
 import com.sportstech.model.generalinfo.Feedback;
 
 @RepositoryRestResource(exported = false)

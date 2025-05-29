@@ -22,12 +22,12 @@ import org.springframework.web.client.RestTemplate;
 
 import com.sportstech.config.util.AuthUtil;
 import com.sportstech.generalinfo.dto.FeedbackDTO;
+import com.sportstech.generalinfo.dto.FeedbackUserDTO;
 import com.sportstech.generalinfo.dto.zendesk.Comment;
 import com.sportstech.generalinfo.dto.zendesk.Followers;
 import com.sportstech.generalinfo.dto.zendesk.Requester;
 import com.sportstech.generalinfo.dto.zendesk.Ticket;
 import com.sportstech.generalinfo.dto.zendesk.ZendeskDTO;
-import com.sportstech.generalinfo.feedback.dto.FeedbackUserDTO;
 import com.sportstech.generalinfo.repository.FeedbackRepository;
 import com.sportstech.model.generalinfo.Feedback;
 import com.sportstech.model.user.User;

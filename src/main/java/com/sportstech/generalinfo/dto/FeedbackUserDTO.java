@@ -1,4 +1,4 @@
-package com.sportstech.generalinfo.feedback.dto;
+package com.sportstech.generalinfo.dto;
 
 public interface FeedbackUserDTO {
 
