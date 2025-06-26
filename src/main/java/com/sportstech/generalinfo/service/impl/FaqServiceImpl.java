@@ -11,7 +11,6 @@ import com.sportstech.config.exception.SportstechException;
 import com.sportstech.config.language.SystemMessageHandler;
 import com.sportstech.config.language.util.SystemMessageCodeConstants;
 import com.sportstech.config.language.util.SystemMessageScopeConstants;
-import com.sportstech.config.logging.LogUtil;
 import com.sportstech.config.request.filter.SptRsqlArgs;
 import com.sportstech.config.util.RestUtil;
 import com.sportstech.generalinfo.dto.FaqDTO;
@@ -21,8 +20,8 @@ import com.sportstech.model.generalinfo.Faq;
 
 import lombok.extern.slf4j.Slf4j;
 
-@Service
 @Slf4j
+@Service
 public class FaqServiceImpl implements FaqService {
 
 	@Autowired
@@ -30,9 +29,6 @@ public class FaqServiceImpl implements FaqService {
 
 	@Autowired
 	private SystemMessageHandler systemMessageHandler;
-
-	@Autowired
-	private LogUtil log;
 
 	@Override
 	public Faq createFaq(Faq request) {
@@ -80,9 +76,7 @@ public class FaqServiceImpl implements FaqService {
 
 	@Override
 	public void updateFaqPublishStatus(FaqDTO requestBody) {
-		log.info("updateFaqPublishStatus");
 		requestBody.getIds().stream().forEach(id -> {
-			log.info("id {}", id);
 			Faq faq = faqRepository.findById(id).orElseThrow(() -> {
 				throw new SportstechException(HttpStatus.NOT_FOUND,
 						systemMessageHandler

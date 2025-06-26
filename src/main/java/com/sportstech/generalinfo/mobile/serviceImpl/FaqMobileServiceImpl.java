@@ -9,16 +9,12 @@ import com.sportstech.config.exception.SportstechException;
 import com.sportstech.config.language.SystemMessageHandler;
 import com.sportstech.config.language.util.SystemMessageCodeConstants;
 import com.sportstech.config.language.util.SystemMessageScopeConstants;
-import com.sportstech.config.logging.LogUtil;
 import com.sportstech.config.request.filter.SptRsqlArgs;
 import com.sportstech.generalinfo.mobile.service.FaqMobileService;
 import com.sportstech.generalinfo.repository.FaqRepository;
 import com.sportstech.model.generalinfo.Faq;
 
-import lombok.extern.slf4j.Slf4j;
-
 @Service
-@Slf4j
 public class FaqMobileServiceImpl implements FaqMobileService {
 
 	@Autowired
@@ -26,9 +22,6 @@ public class FaqMobileServiceImpl implements FaqMobileService {
 
 	@Autowired
 	private SystemMessageHandler systemMessageHandler;
-
-	@Autowired
-	private LogUtil log;
 
 	@Override
 	public Page<Faq> find(SptRsqlArgs args) {
