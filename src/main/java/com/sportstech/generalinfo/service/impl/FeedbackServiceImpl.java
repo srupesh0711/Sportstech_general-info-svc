@@ -9,7 +9,6 @@ import com.sportstech.config.exception.SportstechException;
 import com.sportstech.config.language.SystemMessageHandler;
 import com.sportstech.config.language.util.SystemMessageCodeConstants;
 import com.sportstech.config.language.util.SystemMessageScopeConstants;
-import com.sportstech.config.logging.LogUtil;
 import com.sportstech.config.request.filter.SptRsqlArgs;
 import com.sportstech.generalinfo.dto.FeedbackDTO;
 import com.sportstech.generalinfo.repository.FeedbackRepository;
@@ -17,8 +16,10 @@ import com.sportstech.generalinfo.service.FeedbackService;
 import com.sportstech.generalinfo.service.ZendeskService;
 import com.sportstech.model.generalinfo.Feedback;
 
-@Service
+import lombok.extern.slf4j.Slf4j;
 
+@Service
+@Slf4j
 public class FeedbackServiceImpl implements FeedbackService {
 
 	@Autowired
@@ -29,9 +30,6 @@ public class FeedbackServiceImpl implements FeedbackService {
 
 	@Autowired
 	private SystemMessageHandler systemMessageHandler;
-
-	@Autowired
-	private LogUtil log;
 
 	@Override
 	public String createFeedback(FeedbackDTO request) {
