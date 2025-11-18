@@ -2,6 +2,7 @@ package com.sportstech.generalinfo.mobile.serviceImpl;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
@@ -23,9 +24,13 @@ public class FaqMobileServiceImpl implements FaqMobileService {
 	@Autowired
 	private SystemMessageHandler systemMessageHandler;
 
+	@SuppressWarnings("unchecked")
 	@Override
 	public Page<Faq> find(SptRsqlArgs args) {
-		return faqRepository.findAll(args);
+		Specification<Faq> isNotSgymPro = (root, query, builder) -> builder
+				.not(builder.isMember("SGYM_PRO", root.get("applicableClients")));
+		Specification<Faq> spec = isNotSgymPro.and((Specification<Faq>) args.getSpec());
+		return faqRepository.findAll(spec, args.getPageable());
 	}
 
 	@Override
